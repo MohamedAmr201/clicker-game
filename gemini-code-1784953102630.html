@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Super Clicker Pro Max 🚀</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0a0a1a, #1a1a3a, #2a085c);
+            color: #ffffff;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 1. شريط المستويات */
+        .top-nav {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .diff-title {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .diff-btns {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .diff-btn {
+            flex: 1;
+            padding: 12px 5px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .diff-btn.active {
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            color: #000;
+            border-color: #00f2fe;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+            transform: scale(1.03);
+        }
+
+        /* 2. شريط الإحصائيات */
+        .stats-container {
+            width: 90%;
+            max-width: 500px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px);
+            padding: 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #a0aec0;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #00f2fe;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+        }
+
+        /* العداد الجانبي */
+        .countdown-side {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 4rem;
+            font-weight: 900;
+            color: #ff003c;
+            text-shadow: 0 0 20px #ff003c, 0 0 40px #ff0055;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            z-index: 8;
+        }
+
+        .countdown-side.active {
+            opacity: 1;
+            animation: pulse3s 0.5s infinite alternate;
+        }
+
+        @keyframes pulse3s {
+            0% { transform: translateY(-50%) scale(1); }
+            100% { transform: translateY(-50%) scale(1.3); }
+        }
+
+        /* 3. منطقة اللعبة والزرار */
+        .game-main {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        #click-btn {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 6px solid rgba(255, 255, 255, 0.3);
+            background: radial-gradient(circle at 30% 30%, #ff4d6d, #ff003c, #80001c);
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 900;
+            box-shadow: 0 0 50px rgba(255, 0, 60, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.15s ease-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        #click-btn:disabled {
+            background: radial-gradient(circle, #4a5568, #2d3748);
+            box-shadow: none;
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #718096;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-press-effect {
+            animation: pushInOut 0.15s ease-in-out;
+        }
+
+        @keyframes pushInOut {
+            0% { transform: scale(1); }
+            50% {
+                transform: scale(0.85);
+                box-shadow: 0 0 70px rgba(255, 0, 60, 0.9), inset 0 0 30px rgba(255, 255, 255, 0.8);
+            }
+            100% { transform: scale(1); }
+        }
+
+        .shockwave {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 4px solid #ff003c;
+            pointer-events: none;
+            animation: shockwaveAnim 0.4s ease-out forwards;
+        }
+
+        @keyframes shockwaveAnim {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+
+        /* 4. الشريط السفلي */
+        .bottom-bar {
+            width: 100%;
+            padding: 15px 20px 20px 20px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .action-btns {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            gap: 10px;
+        }
+
+        #start-btn {
+            flex: 2;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            color: white;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0, 176, 155, 0.4);
+            transition: all 0.2s;
+        }
+
+        #end-btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 65, 108, 0.4);
+            transition: all 0.2s;
+        }
+
+        #start-btn:active, #end-btn:active {
+            transform: scale(0.95);
+        }
+
+        #end-btn:disabled {
+            background: #475569;
+            box-shadow: none;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .high-score-text {
+            font-size: 1.05rem;
+            color: #cbd5e1;
+            margin: 0;
+        }
+
+        .float-num {
+            position: absolute;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #ffea00;
+            text-shadow: 0 0 10px #ff003c;
+            pointer-events: none;
+            animation: floatAndFade 0.6s ease-out forwards;
+            z-index: 100;
+        }
+
+        @keyframes floatAndFade {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            50% { opacity: 1; transform: translateY(-40px) scale(1.4); }
+            100% { opacity: 0; transform: translateY(-80px) scale(0.8); }
+        }
+
+        /* 5. Nawafeth (Modals) الخسارة والفوز */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #1e1b4b;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: popup 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .lose-modal-content {
+            border: 2px solid #ff003c;
+            box-shadow: 0 0 30px rgba(255, 0, 60, 0.5);
+        }
+
+        .win-modal-content {
+            border: 2px solid #00f2fe;
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.6);
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+        }
+
+        @keyframes popup {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .meme-img {
+            width: 100%;
+            max-height: 230px;
+            object-fit: contain;
+            border-radius: 12px;
+            margin: 15px 0;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .fifa-card {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            border: 2px solid #eab308;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.4);
+        }
+
+        .fifa-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .fifa-time {
+            color: #ef4444;
+            font-weight: 900;
+            font-size: 1.2rem;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .fifa-scoreboard {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .fifa-team {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .lose-btn {
+            background: linear-gradient(45deg, #ff003c, #ff416c);
+            box-shadow: 0 4px 15px rgba(255, 0, 60, 0.4);
+        }
+
+        .win-btn {
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            box-shadow: 0 4px 15px rgba(0, 176, 155, 0.4);
+        }
+
+        /* 6. تأثير الكونفيتي عند الفوز */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #00f2fe;
+            top: -10px;
+            animation: fall 2.5s ease-in infinite;
+            border-radius: 3px;
+            z-index: 1001;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <div class="diff-title">🎯 اختر المستوى والهدف</div>
+        <div class="diff-btns">
+            <button class="diff-btn active" onclick="setDifficulty('easy', this)">😊 Easy (30s)<br><small style="color:#00f2fe">الهدف: 100</small></button>
+            <button class="diff-btn" onclick="setDifficulty('medium', this)">⚡ Normal (20s)<br><small style="color:#00f2fe">الهدف: 70</small></button>
+            <button class="diff-btn" onclick="setDifficulty('hard', this)">🔥 Hard (10s)<br><small style="color:#00f2fe">الهدف: 30</small></button>
+        </div>
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-box">
+            <div class="stat-label">⏳ الوقت</div>
+            <div class="stat-value" id="timer">30s</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">🎯 المطلوب</div>
+            <div class="stat-value" id="target-score" style="color: #eab308;">100</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">🔥 النقاط</div>
+            <div class="stat-value" id="score" style="color: #ff003c;">0</div>
+        </div>
+    </div>
+
+    <div class="game-main" id="game-area">
+        <div class="countdown-side" id="side-countdown">3</div>
+        <button id="click-btn" disabled>اضغط هنا!</button>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="action-btns">
+            <button id="start-btn" onclick="startGame()">ابدأ اللعبة 🎮</button>
+            <button id="end-btn" onclick="forceEndGame()" disabled>إنهاء 🛑</button>
+        </div>
+        <div class="high-score-text">
+            🏆 أعلى رقم قياسي: <span id="high-score" style="color: #00f2fe; font-weight: bold;">0</span>
+        </div>
+    </div>
+
+    <!-- نافذة الخسارة والميمز -->
+    <div class="modal" id="meme-modal">
+        <div class="modal-content lose-modal-content">
+            <h2 id="modal-title" style="margin: 0; color: #ff4d6d;">😅 للأسف ما جبتش الهدف!</h2>
+            <div id="meme-container"></div>
+            <p id="meme-desc" style="color: #cbd5e1; font-size: 1rem; margin-top: 10px; font-weight: bold;"></p>
+            <button class="close-btn lose-btn" onclick="closeModal('meme-modal')">محاولة أخرى 🔄</button>
+        </div>
+    </div>
+
+    <!-- نافذة الفوز والاحتفال -->
+    <div class="modal" id="win-modal">
+        <div class="modal-content win-modal-content">
+            <h1 style="font-size: 3rem; margin: 0;">🎉🥳</h1>
+            <h2 style="margin: 10px 0; color: #00f2fe; font-size: 1.8rem;">عاش يا بطل! فوز أسطوري!</h2>
+            <p id="win-desc" style="color: #e2e8f0; font-size: 1.1rem; line-height: 1.6; font-weight: bold;"></p>
+            <button class="close-btn win-btn" onclick="closeModal('win-modal')">التحدي التالي 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220 + (score % 30) * 15, now);
+                osc.frequency.exponentialRampToValueAtTime(440 + (score % 30) * 20, now + 0.08);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'tick') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, now);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'start') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } else if (type === 'over') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        const memes = [
+            { type: "img", url: "https://usermemes.dhliz.com/569/569/ef37c9d5-ad1b-4b89-a03c-5d873e0c71c1.jpg", desc: "لما تفكر إنك بتلعب صح وفي الآخر الخسارة تسلم عليك! 😂" },
+            { type: "img", url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROjTPCOW1VlI8-lyZZkz-ci_VaZv6aCjgA6LUz6ESv0w&s=10", desc: "إيدك هربت من الزرار ولا إيه؟! 🤣" },
+            { type: "img", url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTI4DoIkignv0LtM9m2tXGtULpJsIXuw5d5zrq7y8ztwg&s=10", desc: "التركيز راح فين؟ 😅" },
+            { type: "img", url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWOZpZdfZMtvIwMYc25rqlM9I5-tFVDoowqN6zFWUQtQ&s=10", desc: "المحاولة كانت كويسة بس الحظ مالوش آمان! 😂" },
+            { type: "img", url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRayFSuOCaNjNETpvSGH5IR3D70RHk8bgFk4Oi4CmGMfQ&s=10", desc: "السرعة في إيدك بس التوفيق فين؟! 🤣" },
+            { type: "img", url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROHdet9U7V8XaymFIR9ZG_a6BfEUH2lmWsKmSDsd0GFg&s=10", desc: "أهم حاجة الروح الرياضية يا بطل! 😜" },
+            { type: "img", url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvi24GGQhXPW0Op_dxAzaHaYQtRKFLzlALS0dhpGEIzA&s=10", desc: "اضغط أسرع المرة الجاية! ⚡" },
+            { type: "img", url: "https://i.pinimg.com/originals/18/fe/c4/18fec45ceea7f2d956f7edf7118b8aa0.gif", desc: "ضحك وميمز مصرية للصبح 🎬🤣" },
+            { type: "img", url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTLga7zlEUY5WmZfNPuNkksJda71zsWaKYvKPhf45b-A&s=10", desc: "ما تزعلش المرة الجاية أحسن! 🔥" },
+            { 
+                type: "fifa", 
+                desc: "هتقدر تعمل زي الأرجنتين في آخر 10 ثواني بدل آخر 10 دقايق؟ 🇪🇬 2 - 0 🇦🇷 😂🤣🔥" 
+            }
+        ];
+
+        let score = 0;
+        let targetScore = 100;
+        let timeLeft = 30;
+        let maxTime = 30;
+        let timerId = null;
+        let currentDiff = 'easy';
+        let highScore = localStorage.getItem('click_high_score_v11') || 0;
+
+        document.getElementById('high-score').innerText = highScore;
+
+        const clickBtn = document.getElementById('click-btn');
+        const startBtn = document.getElementById('start-btn');
+        const endBtn = document.getElementById('end-btn');
+        const scoreDisplay = document.getElementById('score');
+        const targetDisplay = document.getElementById('target-score');
+        const timerDisplay = document.getElementById('timer');
+        const gameArea = document.getElementById('game-area');
+        const sideCountdown = document.getElementById('side-countdown');
+
+        function setDifficulty(level, btn) {
+            if (timerId) return;
+            
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            currentDiff = level;
+            if (level === 'easy') {
+                maxTime = 30;
+                targetScore = 100;
+            } else if (level === 'medium') {
+                maxTime = 20;
+                targetScore = 70;
+            } else if (level === 'hard') {
+                maxTime = 10;
+                targetScore = 30;
+            }
+
+            timeLeft = maxTime;
+            timerDisplay.innerText = timeLeft + 's';
+            targetDisplay.innerText = targetScore;
+            playSound('click');
+        }
+
+        clickBtn.addEventListener('pointerdown', (e) => {
+            if (!timerId) return;
+
+            score++;
+            scoreDisplay.innerText = score;
+
+            playSound('click');
+
+            clickBtn.classList.remove('btn-press-effect');
+            void clickBtn.offsetWidth;
+            clickBtn.classList.add('btn-press-effect');
+
+            createShockwave();
+            createFloatingNumber(e.clientX, e.clientY);
+
+            moveButton(e);
+        });
+
+        function moveButton(e) {
+            if (currentDiff === 'easy') {
+                clickBtn.style.transform = 'none';
+            } 
+            else if (currentDiff === 'medium') {
+                const shiftX = (Math.random() - 0.5) * 80;
+                const shiftY = (Math.random() - 0.5) * 80;
+                clickBtn.style.transform = `translate(${shiftX}px, ${shiftY}px)`;
+            } 
+            else if (currentDiff === 'hard') {
+                const rect = gameArea.getBoundingClientRect();
+                const btnSize = 180;
+                const maxX = (rect.width - btnSize) / 2 - 20;
+                const maxY = (rect.height - btnSize) / 2 - 20;
+
+                let newX = (Math.random() - 0.5) * (maxX * 2);
+                let newY = (Math.random() - 0.5) * (maxY * 2);
+
+                clickBtn.style.transform = `translate(${newX}px, ${newY}px)`;
+            }
+        }
+
+        function createShockwave() {
+            const wave = document.createElement('div');
+            wave.className = 'shockwave';
+            gameArea.appendChild(wave);
+            setTimeout(() => wave.remove(), 400);
+        }
+
+        function createFloatingNumber(x, y) {
+            const num = document.createElement('div');
+            num.className = 'float-num';
+            num.innerText = '+1';
+            num.style.left = `${x - 20}px`;
+            num.style.top = `${y - 40}px`;
+            document.body.appendChild(num);
+
+            setTimeout(() => num.remove(), 600);
+        }
+
+        function startGame() {
+            score = 0;
+            timeLeft = maxTime;
+            scoreDisplay.innerText = score;
+            timerDisplay.innerText = timeLeft + 's';
+
+            clickBtn.disabled = false;
+            startBtn.disabled = true;
+            endBtn.disabled = false;
+            clickBtn.style.transform = 'none';
+
+            sideCountdown.classList.remove('active');
+
+            playSound('start');
+
+            timerId = setInterval(() => {
+                timeLeft--;
+                timerDisplay.innerText = timeLeft + 's';
+
+                if (timeLeft <= 3 && timeLeft > 0) {
+                    sideCountdown.innerText = timeLeft;
+                    sideCountdown.classList.add('active');
+                    playSound('tick');
+                } else {
+                    sideCountdown.classList.remove('active');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    timerId = null;
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function forceEndGame() {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+                endGame(true);
+            }
+        }
+
+        function endGame(isManualStop) {
+            clickBtn.disabled = true;
+            startBtn.disabled = false;
+            endBtn.disabled = true;
+            clickBtn.style.transform = 'none';
+            sideCountdown.classList.remove('active');
+
+            // حفظ أعلى رقم قياسي
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('click_high_score_v11', highScore);
+                document.getElementById('high-score').innerText = highScore;
+            }
+
+            // فحص الفوز أو الخسارة بناءً على الهدف (Target)
+            if (score >= targetScore) {
+                playSound('win');
+                showWinModal(isManualStop);
+            } else {
+                playSound('over');
+                showMemeModal(isManualStop);
+            }
+        }
+
+        // إظهار نافذة الفوز والاحتفالات
+        function showWinModal(isManualStop) {
+            const desc = document.getElementById('win-desc');
+            desc.innerHTML = `حققت <span style="color: #00f2fe; font-size: 1.4rem;">${score}</span> نقطة!<br>وتخطيت الهدف المطلـوب (${targetScore} نقطـة) بنجاح! 🏆🔥`;
+            
+            document.getElementById('win-modal').style.display = 'flex';
+            triggerConfetti();
+        }
+
+        // تأثير تساقط الورق (Confetti) عند الفوز
+        function triggerConfetti() {
+            const colors = ['#00f2fe', '#ff003c', '#eab308', '#00b09b', '#ffffff'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 3500);
+            }
+        }
+
+        // إظهار نافذة الخسارة والميمز
+        function showMemeModal(isManualStop) {
+            const container = document.getElementById('meme-container');
+            const desc = document.getElementById('meme-desc');
+            const title = document.getElementById('modal-title');
+            container.innerHTML = '';
+
+            title.innerText = isManualStop ? "🛑 انسحبت قبل ما تجيب الهدف! 😅" : "😅 انتهى الوقت وما جبتش الهدف!";
+
+            const randomMeme = memes[Math.floor(Math.random() * memes.length)];
+
+            if (randomMeme.type === 'img') {
+                container.innerHTML = `<img class="meme-img" src="${randomMeme.url}" alt="Meme">`;
+            } else if (randomMeme.type === 'fifa') {
+                container.innerHTML = `
+                    <div class="fifa-card">
+                        <div class="fifa-header">
+                            <span style="color: #cbd5e1; font-weight: bold; font-size: 0.85rem;">🏆 FIFA WORLD CUP</span>
+                            <span class="fifa-time">80' LIVE</span>
+                        </div>
+                        <div class="fifa-scoreboard">
+                            <div class="fifa-team"><span>🇪🇬</span> <span>2</span></div>
+                            <span style="color: #94a3b8; font-size: 1rem;">VS</span>
+                            <div class="fifa-team"><span>0</span> <span>🇦🇷</span></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            desc.innerText = `${randomMeme.desc}\n (جبت ${score} من أصل ${targetScore} نقطة)`;
+            document.getElementById('meme-modal').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
+</body>
+</html>
